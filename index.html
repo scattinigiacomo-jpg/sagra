@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Sagra</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body { font-family: Arial; margin: 0; background:#f5f5f5;}
+header { background:#c62828; color:white; padding:15px; text-align:center; font-size:20px;}
+.container { padding:10px;}
+button { padding:10px; margin:5px; border:none; background:#c62828; color:white; border-radius:8px;}
+.card { background:white; padding:10px; margin:10px 0; border-radius:10px;}
+</style>
+</head>
+
+<body>
+
+<header>Sagra</header>
+
+<div class="container">
+<button onclick="nuovoOrdine()">➕ Nuovo Ordine</button>
+<div id="ordini"></div>
+</div>
+
+<script>
+let menu = [
+["PROSCIUTTO E MELONE",5],
+["ACQUA FRIZZANTE 1,5 LT",2],
+["ACQUA NATURALE 1,5 LT",2],
+["COCA COLA",2],
+["BIRRA",3],
+["PATATINE FRITTE",3.5],
+["GNOCCHI AL RAGU'",8],
+["HAMBURGER",6],
+["HOT DOG",4.5],
+["SPRITZ",4]
+];
+
+let ordini = JSON.parse(localStorage.getItem("ordini")) || [];
+
+function salva() {
+localStorage.setItem("ordini", JSON.stringify(ordini));
+render();
+}
+
+function nuovoOrdine() {
+ordini.push([]);
+salva();
+}
+
+function aggiungi(i, p) {
+ordini[i].push(p);
+salva();
+}
+
+function eliminaProdotto(i, j) {
+ordini[i].splice(j,1);
+salva();
+}
+
+function eliminaOrdine(i) {
+ordini.splice(i,1);
+salva();
+}
+
+function render() {
+let div = document.getElementById("ordini");
+div.innerHTML = "";
+
+ordini.forEach((ordine,i)=>{
+let totale = ordine.reduce((a,b)=>a+b[1],0);
+
+let html = `<div class="card"><b>Ordine ${i+1} - € ${totale.toFixed(2)}</b><br>`;
+
+ordine.forEach((p,j)=>{
+html += `${p[0]} €${p[1]} <button onclick="eliminaProdotto(${i},${j})">❌</button><br>`;
+});
+
+menu.forEach(p=>{
+html += `<button onclick='aggiungi(${i},["${p[0]}",${p[1]}])'>${p[0]}</button>`;
+});
+
+html += `<br><button onclick="eliminaOrdine(${i})">🗑 Elimina Ordine</button></div>`;
+div.innerHTML += html;
+});
+}
+
+render();
+</script>
+
+</body>
+</html>
